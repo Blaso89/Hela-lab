@@ -1,0 +1,9 @@
+{
+  "verdict": "NO_DATAFLOW",
+  "present": 1600,
+  "backbufferSource": "1E1F601F478",
+  "hint": "La run non contiene marker DATAFLOW; abilita D3D12ON11_DATAFLOW_TRACE=1 e acquisisci una nuova run.",
+  "limitations": [
+    "La correlazione basata su puntatori non prova causalità o identità stabile delle risorse."
+  ]
+}

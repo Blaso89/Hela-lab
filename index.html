@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HelLab</title>
+  <style>
+    :root { color-scheme: dark; font: 15px/1.5 "Segoe UI", sans-serif; background: #17191f; color: #e7e9ef; }
+    body { max-width: 900px; margin: 3rem auto; padding: 0 1.25rem; }
+    h1 { margin-bottom: .2rem; }
+    p { color: #b7bdc9; }
+    label { display: block; margin: 1.4rem 0 .4rem; font-weight: 600; }
+    input { box-sizing: border-box; width: 100%; padding: .7rem; border: 1px solid #505969; border-radius: 5px; background: #20242c; color: inherit; }
+    .buttons { display: flex; flex-wrap: wrap; gap: .55rem; margin: 1rem 0; }
+    button { padding: .55rem .9rem; border: 1px solid #65718a; border-radius: 5px; background: #29364b; color: inherit; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    #status { min-height: 1.5rem; color: #a9c5ff; }
+    pre { min-height: 10rem; overflow: auto; padding: 1rem; border: 1px solid #353b47; border-radius: 6px; background: #111318; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .notice { padding: .75rem; border-left: 3px solid #d6a64c; background: #28241d; }
+  </style>
+</head>
+<body>
+  <h1>HelLab</h1>
+  <p>Orchestratore locale per analisi delle run Hela. Le azioni native leggono evidenze e scrivono report nella cartella <code>hela-lab</code> della run.</p>
+  <p class="notice">Nessun pulsante installa proxy/override o avvia Hela. Prepare e Run restano passaggi manuali e autorizzati.</p>
+  <label for="run">Cartella della run archiviata</label>
+  <input id="run" type="text" autocomplete="off" placeholder="D:\...\evidence\GTX_1050TI\runs\...\run-name">
+  <div class="buttons">
+    <button data-command="ingest">Ingest</button>
+    <button data-command="worklist">Worklist</button>
+    <button data-command="trace">Trace</button>
+    <button data-command="verify">Verify</button>
+    <button data-command="plan">Plan</button>
+  </div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <pre id="output">Seleziona una run e un'azione.</pre>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

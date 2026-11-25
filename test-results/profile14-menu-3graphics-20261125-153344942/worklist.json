@@ -1,0 +1,24 @@
+{
+  "schema": "hela-lab-worklist/v1",
+  "latePresent": 1600,
+  "backbufferSource": "1E1F601F478",
+  "backbufferWriters": [
+    "44b0a992c2304254",
+    "d77600bde0076c33"
+  ],
+  "sourceWriterDraws": [
+    {
+      "vs": "20e0826b236597a1",
+      "ps": "44b0a992c2304254",
+      "observedDraws": 553
+    },
+    {
+      "vs": "20e0826b236597a1",
+      "ps": "d77600bde0076c33",
+      "observedDraws": 144
+    }
+  ],
+  "compositeGap": true,
+  "finding": "Gli unici writer diagnostici osservati sul backbuffer-source sono pass overlay; possibile gap di composite/blit, da verificare. Nessun evento shader-use skipped con hash non pronto: nessun candidato da ordinare in questa run.",
+  "candidates": []
+}

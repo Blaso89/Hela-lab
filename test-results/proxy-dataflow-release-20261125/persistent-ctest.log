@@ -1,0 +1,22 @@
+Internal ctest changing into directory: D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build
+Test project D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build
+    Start 1: d3d12on11_smoke
+1/8 Test #1: d3d12on11_smoke ......................   Passed    0.77 sec
+    Start 2: dxgi_proxy_smoke
+2/8 Test #2: dxgi_proxy_smoke .....................   Passed    0.40 sec
+    Start 3: dxgi_swapchain_smoke
+3/8 Test #3: dxgi_swapchain_smoke .................   Passed    0.46 sec
+    Start 4: d3d12on11_queue_clock_smoke
+4/8 Test #4: d3d12on11_queue_clock_smoke ..........   Passed    0.30 sec
+    Start 5: d3d11_bc_mip_staging_smoke
+5/8 Test #5: d3d11_bc_mip_staging_smoke ...........   Passed    0.32 sec
+    Start 6: d3d11_structured_buffer_copy_smoke
+6/8 Test #6: d3d11_structured_buffer_copy_smoke ...   Passed    0.32 sec
+    Start 7: d3d12on11_crash_handler_smoke
+7/8 Test #7: d3d12on11_crash_handler_smoke ........   Passed    0.29 sec
+    Start 8: d3d12on11_shader_use_ledger_smoke
+8/8 Test #8: d3d12on11_shader_use_ledger_smoke ....   Passed    0.06 sec
+
+100% tests passed, 0 tests failed out of 8
+
+Total Test time (real) =   2.99 sec

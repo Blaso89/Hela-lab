@@ -1,0 +1,62 @@
+-- Building for: Visual Studio 17 2022
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.19045.
+-- The CXX compiler identification is MSVC 19.44.35226.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: D:/Program/VisualStudio Community 2022/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (3.7s)
+-- Generating done (0.2s)
+-- Build files have been written to: D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build
+Versione di MSBuild 17.14.40+3e7442088 per .NET Framework
+
+  1>Checking Build System
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  bc_mip_staging_smoke.cpp
+  d3d11_bc_mip_staging_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d11_bc_mip_staging_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  structured_buffer_copy_smoke.cpp
+  d3d11_structured_buffer_copy_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d11_structured_buffer_copy_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  device.cpp
+  backbuffer.cpp
+  descriptors.cpp
+  commands.cpp
+  crash_handler.cpp
+  exports.cpp
+  pipeline.cpp
+  resource.cpp
+  rootsig.cpp
+  util.cpp
+  Generazione del codice in corso...
+     Creazione della libreria D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build/Release/d3d12.lib e dell'oggetto D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build/Release/d3d12.exp
+  d3d12.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d12.dll
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  crash_handler_smoke.cpp
+  crash_handler.cpp
+  Generazione del codice in corso...
+  d3d12on11_crash_handler_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d12on11_crash_handler_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  queue_clock_smoke.cpp
+  d3d12on11_queue_clock_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d12on11_queue_clock_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  shader_override_smoke.cpp
+  d3d12on11_shader_override_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d12on11_shader_override_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  shader_use_ledger_smoke.cpp
+  d3d12on11_shader_use_ledger_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d12on11_shader_use_ledger_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  smoke.cpp
+  d3d12on11_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\d3d12on11_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  dxgi_proxy.cpp
+     Creazione della libreria D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build/Release/dxgi_proxy.lib e dell'oggetto D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/build/Release/dxgi_proxy.exp
+  dxgi_proxy.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\dxgi.dll
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  dxgi_smoke.cpp
+  dxgi_proxy_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\dxgi_proxy_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt
+  dxgi_swapchain_smoke.cpp
+  dxgi_swapchain_smoke.vcxproj -> D:\Plugin_ChatGpt\GHIDRA MCP\Plugin Nuovi\sm6-to-sm5-mcp\d3d12on11\build\Release\dxgi_swapchain_smoke.exe
+  Building Custom Rule D:/Plugin_ChatGpt/GHIDRA MCP/Plugin Nuovi/sm6-to-sm5-mcp/d3d12on11/CMakeLists.txt

@@ -1,0 +1,21 @@
+
+> hela-lab@0.1.0 test
+> node --test test/*.test.mjs
+
+✔ parseArgs validates paths, targetPresent, and unknown options (2.4357ms)
+✔ ingest extracts proxy events and reports absent optional evidence (5.6367ms)
+✔ malformed evidence JSON is surfaced instead of silently ignored (1.3877ms)
+✔ worklist ranks unready passes writing the backbuffer source and detects overlay-only writers (0.6386ms)
+✔ trace returns stable no-data verdicts and identifies a skipped upstream pass (3.5918ms)
+✔ verify reports monitor samples without claiming menu validation (0.3175ms)
+✔ plan delegates staging and run without executing them (0.5206ms)
+✔ CLI persists generated evidence under an explicitly chosen output directory (3.22ms)
+✔ local dashboard serves UI and only dispatches the allowlisted read/plan commands (170.108ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 357.2051
