@@ -2,19 +2,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadOverrideInventory, auditOverrides } from "./overrides-audit.mjs";
 
 const HASH = "[0-9a-f]{16}";
 const POINTER = "[0-9a-fA-F]+";
 const OVERLAY_PIXEL_SHADERS = new Set(["44b0a992c2304254", "d77600bde0076c33"]);
-const NATIVE_COMMANDS = new Set(["ingest", "worklist", "trace", "verify", "plan"]);
+const NATIVE_COMMANDS = new Set(["ingest", "worklist", "trace", "verify", "plan", "audit"]);
 const DELEGATED_COMMANDS = new Set(["convert", "stage", "validate", "prepare", "run"]);
 
 export function parseArgs(argv) {
   const command = argv[0] === "--help" || argv[0] === "-h" ? "help" : argv[0] ?? "help";
-  const options = { command, runDir: undefined, logPath: undefined, outDir: undefined, targetPresent: undefined };
+  const options = {
+    command,
+    runDir: undefined,
+    logPath: undefined,
+    outDir: undefined,
+    overridesDir: undefined,
+    targetPresent: undefined,
+  };
   for (let index = 1; index < argv.length; index += 1) {
     const name = argv[index];
-    if (!["--run", "--log", "--out", "--target-present"].includes(name)) {
+    if (!["--run", "--log", "--out", "--overrides", "--target-present"].includes(name)) {
       if (name === "--help" || name === "-h") {
         options.command = "help";
         continue;
@@ -27,6 +35,7 @@ export function parseArgs(argv) {
     if (name === "--run") options.runDir = value;
     else if (name === "--log") options.logPath = value;
     else if (name === "--out") options.outDir = value;
+    else if (name === "--overrides") options.overridesDir = value;
     else {
       const targetPresent = Number(value);
       if (!Number.isSafeInteger(targetPresent) || targetPresent < 1) {
@@ -418,8 +427,8 @@ function writeOutput(outDir, name, contents) {
 function usage() {
   return [
     "HelLab — orchestratore locale, staged-only",
-    "Uso: node hela-lab.mjs <comando> --run <cartella-run> [--log <file>] [--out <cartella>] [--target-present <n>]",
-    "Comandi nativi: ingest | worklist | trace | verify | plan",
+    "Uso: node hela-lab.mjs <comando> --run <cartella-run> [--log <file>] [--out <cartella>] [--target-present <n>] [--overrides <staged-package>]",
+    "Comandi nativi: ingest | worklist | trace | verify | plan | audit",
     "Comandi delegati (solo istruzioni stampate): convert | stage | validate | prepare | run",
     "GUI: npm start  (http://127.0.0.1:8787)",
     "Nessun comando installa proxy/override o avvia Hela.",
@@ -454,6 +463,38 @@ export function executeCommand(options) {
     const result = verifyRun(evidence, targetPresent);
     const contents = JSON.stringify(result, null, 2);
     return { output: contents, outputPath: writeOutput(outDir, "verify.json", contents) };
+  }
+  if (command === "audit") {
+    if (!options.overridesDir) throw new Error("Specificare --overrides <cartella-staged-package>.");
+    const overrideData = loadOverrideInventory(path.resolve(options.overridesDir));
+    const audit = auditOverrides(evidence, overrideData);
+    const lines = [];
+    if (overrideData.overrides.length === 0) {
+      lines.push(
+        `[audit] Nessun override riconosciuto in ${path.resolve(options.overridesDir)}. ` +
+        "Attesi: override-inventory.json, hela-pipeline-report.json o candidate-package.json.",
+      );
+    }
+    lines.push(`[audit] Verdict: ${audit.verdict}`);
+    lines.push(
+      `[audit] Totali -> drawn: ${audit.totals.drawn}, ` +
+      `loadedNotDrawn: ${audit.totals.loadedNotDrawn}, neverLoaded: ${audit.totals.neverLoaded}`,
+    );
+    if (audit.fixLocation) lines.push(`[audit] Dove correggere: ${audit.fixLocation}`);
+    if (audit.neverLoaded.length > 0) {
+      lines.push("[audit] Override MAI caricati:");
+      for (const override of audit.neverLoaded) {
+        lines.push(`  - ${override.hash} (${override.stage}, ${override.origin})`);
+      }
+    }
+    if (audit.loadedNotDrawn.length > 0) {
+      lines.push("[audit] Override caricati ma MAI disegnati:");
+      for (const override of audit.loadedNotDrawn) {
+        lines.push(`  - ${override.hash} (${override.stage}, ${override.origin})`);
+      }
+    }
+    const outputPath = writeOutput(outDir, "audit.json", JSON.stringify(audit, null, 2));
+    return { output: lines.join("\n"), outputPath };
   }
   const worklist = buildWorklist(evidence);
   const contents = buildPlan(worklist, evidence.runDir);

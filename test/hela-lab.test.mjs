@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 import {
   buildPlan,
   buildWorklist,
@@ -12,8 +12,20 @@ import {
   traceRun,
   verifyRun,
 } from "../hela-lab.mjs";
+import { auditOverrides, loadOverrideInventory } from "../overrides-audit.mjs";
 
-const temporary = () => fs.mkdtempSync(path.join(os.tmpdir(), "hela-lab-test-"));
+const temporaryDirectories = new Set();
+const temporary = () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "hela-lab-test-"));
+  temporaryDirectories.add(directory);
+  return directory;
+};
+
+after(() => {
+  for (const directory of temporaryDirectories) {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
 
 test("parseArgs validates paths, targetPresent, and unknown options", () => {
   assert.deepEqual(parseArgs(["trace", "--run", "C:\\run", "--target-present", "1500"]), {
@@ -21,11 +33,21 @@ test("parseArgs validates paths, targetPresent, and unknown options", () => {
     runDir: "C:\\run",
     logPath: undefined,
     outDir: undefined,
+    overridesDir: undefined,
     targetPresent: 1500,
+  });
+  assert.deepEqual(parseArgs(["audit", "--run", "C:\\run", "--overrides", "C:\\staged"]), {
+    command: "audit",
+    runDir: "C:\\run",
+    logPath: undefined,
+    outDir: undefined,
+    overridesDir: "C:\\staged",
+    targetPresent: undefined,
   });
   assert.throws(() => parseArgs(["trace", "--run"]), /Valore mancante/);
   assert.throws(() => parseArgs(["trace", "--target-present", "0"]), /intero positivo/);
   assert.throws(() => parseArgs(["trace", "--shell", "whoami"]), /Opzione sconosciuta/);
+  assert.throws(() => parseArgs(["audit", "--overrides"]), /Valore mancante/);
 });
 
 test("ingest extracts proxy events and reports absent optional evidence", () => {
@@ -147,4 +169,68 @@ test("CLI persists generated evidence under an explicitly chosen output director
   const result = executeCommand({ command: "ingest", runDir, outDir });
   assert.equal(result.outputPath, path.join(outDir, "run-evidence.json"));
   assert.equal(JSON.parse(fs.readFileSync(result.outputPath, "utf8")).readback[0].source, "AB");
+});
+
+test("audit reads real staged-package schemas and distinguishes loaded, drawn, and skipped overrides", () => {
+  const root = temporary();
+  const runDir = path.join(root, "run");
+  const stageDir = path.join(root, "staged");
+  const outDir = path.join(root, "reports");
+  fs.mkdirSync(runDir);
+  fs.mkdirSync(stageDir);
+  fs.writeFileSync(
+    path.join(stageDir, "override-inventory.json"),
+    JSON.stringify({
+      schemaVersion: 1,
+      packageId: "test-package",
+      overrides: [
+        { id: "override-0-aaaaaaaaaaaaaaaa", path: "overrides/aaaaaaaaaaaaaaaa.cso" },
+        { id: "override-1-bbbbbbbbbbbbbbbb", path: "overrides/bbbbbbbbbbbbbbbb.cso" },
+        { id: "override-2-cccccccccccccccc", path: "overrides/cccccccccccccccc.cso" },
+      ],
+    }),
+  );
+  fs.writeFileSync(
+    path.join(stageDir, "hela-pipeline-report.json"),
+    JSON.stringify({
+      entries: [
+        { hash: "aaaaaaaaaaaaaaaa", stage: "vs", status: "compiled-candidate", includedInManifest: true },
+        { hash: "bbbbbbbbbbbbbbbb", stage: "ps", status: "pair-validated", pairedVsHashes: ["aaaaaaaaaaaaaaaa"] },
+        { hash: "cccccccccccccccc", stage: "vs", status: "compiled-candidate", includedInManifest: true },
+      ],
+    }),
+  );
+  fs.writeFileSync(
+    path.join(runDir, "d3d12on11.log"),
+    [
+      "SHADER READY stage=VS hash=aaaaaaaaaaaaaaaa source=SM5-override",
+      "PSO GRAPHICS #1 READY status=ready missing_mask=0x00 VS=aaaaaaaaaaaaaaaa/120 PS=bbbbbbbbbbbbbbbb/80",
+      "[DATAFLOW_DRAW] api=DrawIndexedInstanced outcome=skipped rtv=abcd vs=bbbbbbbbbbbbbbbb ps=cccccccccccccccc present=10",
+      "[DATAFLOW_DRAW] api=DrawIndexedInstanced outcome=executed rtv=abcd vs=aaaaaaaaaaaaaaaa ps=bbbbbbbbbbbbbbbb present=11",
+    ].join("\n"),
+  );
+
+  const overrideData = loadOverrideInventory(stageDir);
+  assert.equal(overrideData.source, "override-inventory.json");
+  assert.deepEqual(
+    overrideData.overrides.map(({ hash, stage, origin }) => ({ hash, stage, origin })),
+    [
+      { hash: "aaaaaaaaaaaaaaaa", stage: "VS", origin: "candidate" },
+      { hash: "bbbbbbbbbbbbbbbb", stage: "PS", origin: "candidate" },
+      { hash: "cccccccccccccccc", stage: "VS", origin: "candidate" },
+    ],
+  );
+
+  const result = executeCommand({
+    command: "audit",
+    runDir,
+    overridesDir: stageDir,
+    outDir,
+  });
+  assert.match(result.output, /Verdict: OVERRIDE_NEVER_LOADED_CHECK_SHADER_CREATION_HOOK/);
+  assert.match(result.output, /cccccccccccccccc \(VS, candidate\)/);
+  const audit = JSON.parse(fs.readFileSync(result.outputPath, "utf8"));
+  assert.deepEqual(audit.totals, { overrides: 3, drawn: 2, loadedNotDrawn: 0, neverLoaded: 1 });
+  assert.equal(audit.neverLoaded[0].hash, "cccccccccccccccc");
+  assert.equal(audit.neverLoaded[0].skipped, true);
 });

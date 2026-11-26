@@ -18,6 +18,7 @@ node .\hela-lab.mjs worklist --run "D:\path\to\archived-run"
 node .\hela-lab.mjs trace --run "D:\path\to\archived-run"
 node .\hela-lab.mjs verify --run "D:\path\to\archived-run"
 node .\hela-lab.mjs plan --run "D:\path\to\archived-run"
+node .\hela-lab.mjs audit --run "D:\path\to\archived-run" --overrides "D:\path\to\staged-package"
 ```
 
 By default, generated reports go to `<run>\hela-lab`. Use `--out <directory>`
@@ -28,6 +29,12 @@ BMP or the in-game menu has been visually validated.
 `trace` returns `NO_DATAFLOW` for older logs. New runs must be captured with
 `D3D12ON11_DATAFLOW_TRACE=1` after the proxy instrumentation is implemented.
 Pointer-based resource correlation is diagnostic only and is not causal proof.
+
+`audit` compares a staged package's `override-inventory.json` (or its pipeline
+report/package manifest) with shader-ready, placeholder, and draw events in the
+run log. It writes `audit.json` under `<run>\hela-lab` by default. A ready PSO
+alone is not counted as a draw, and skipped draw events are reported as skipped
+evidence rather than successful rendering.
 
 ## Local dashboard
 
