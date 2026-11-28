@@ -3,11 +3,26 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadOverrideInventory, auditOverrides } from "./overrides-audit.mjs";
+import { scanForStalls } from "./stall-scan.mjs";
+import { scanComputeGaps } from "./compute-gap.mjs";
+import { buildShaderInventory } from "./shader-inventory.mjs";
+import { computeHangWindow } from "./hang-window.mjs";
 
 const HASH = "[0-9a-f]{16}";
 const POINTER = "[0-9a-fA-F]+";
 const OVERLAY_PIXEL_SHADERS = new Set(["44b0a992c2304254", "d77600bde0076c33"]);
-const NATIVE_COMMANDS = new Set(["ingest", "worklist", "trace", "verify", "plan", "audit"]);
+const NATIVE_COMMANDS = new Set([
+  "ingest",
+  "worklist",
+  "trace",
+  "verify",
+  "plan",
+  "audit",
+  "stall-scan",
+  "compute-gap",
+  "shader-inventory",
+  "hang-window",
+]);
 const DELEGATED_COMMANDS = new Set(["convert", "stage", "validate", "prepare", "run"]);
 
 export function parseArgs(argv) {
@@ -428,7 +443,7 @@ function usage() {
   return [
     "HelLab — orchestratore locale, staged-only",
     "Uso: node hela-lab.mjs <comando> --run <cartella-run> [--log <file>] [--out <cartella>] [--target-present <n>] [--overrides <staged-package>]",
-    "Comandi nativi: ingest | worklist | trace | verify | plan | audit",
+    "Comandi nativi: ingest | worklist | trace | verify | plan | audit | stall-scan | compute-gap | shader-inventory | hang-window",
     "Comandi delegati (solo istruzioni stampate): convert | stage | validate | prepare | run",
     "GUI: npm start  (http://127.0.0.1:8787)",
     "Nessun comando installa proxy/override o avvia Hela.",
@@ -440,6 +455,47 @@ export function executeCommand(options) {
   if (command === "help") return { output: usage(), outputPath: null };
   if (DELEGATED_COMMANDS.has(command)) return { output: delegatedMessage(command), outputPath: null };
   if (!NATIVE_COMMANDS.has(command)) throw new Error(`Comando sconosciuto: ${command}\n${usage()}`);
+
+  if (command === "stall-scan") {
+    if (!options.runDir) throw new Error("Specificare --run <cartella-run>.");
+    const runDir = path.resolve(options.runDir);
+    const logPath = options.logPath
+      ? path.resolve(runDir, options.logPath)
+      : path.join(runDir, "d3d12on11.log");
+    const result = scanForStalls(logPath);
+    return { output: JSON.stringify(result, null, 2), outputPath: null };
+  }
+  if (command === "hang-window") {
+    if (!options.runDir) throw new Error("Specificare --run <cartella-run>.");
+    const runDir = path.resolve(options.runDir);
+    const logPath = options.logPath
+      ? path.resolve(runDir, options.logPath)
+      : path.join(runDir, "d3d12on11.log");
+    const result = computeHangWindow(runDir, logPath);
+    return { output: JSON.stringify(result, null, 2), outputPath: null };
+  }
+  if (command === "compute-gap") {
+    if (!options.runDir) throw new Error("Specificare --run <cartella-run>.");
+    const runDir = path.resolve(options.runDir);
+    const logPath = options.logPath
+      ? path.resolve(runDir, options.logPath)
+      : path.join(runDir, "d3d12on11.log");
+    const overrideData = options.overridesDir
+      ? loadOverrideInventory(path.resolve(options.overridesDir))
+      : null;
+    const knownHashes = new Set((overrideData?.overrides ?? []).map(override => override.hash));
+    const result = scanComputeGaps(logPath, knownHashes, overrideData?.source ?? null);
+    return { output: JSON.stringify(result, null, 2), outputPath: null };
+  }
+  if (command === "shader-inventory") {
+    if (!options.runDir) throw new Error("Specificare --run <cartella-run>.");
+    const runDir = path.resolve(options.runDir);
+    const logPath = options.logPath
+      ? path.resolve(runDir, options.logPath)
+      : path.join(runDir, "d3d12on11.log");
+    const result = buildShaderInventory(logPath);
+    return { output: JSON.stringify(result, null, 2), outputPath: null };
+  }
 
   const evidence = ingestRun(options);
   const outDir = path.resolve(options.outDir ?? path.join(evidence.runDir, "hela-lab"));
@@ -475,12 +531,14 @@ export function executeCommand(options) {
         "Attesi: override-inventory.json, hela-pipeline-report.json o candidate-package.json.",
       );
     }
-    lines.push(`[audit] Verdict: ${audit.verdict}`);
+    lines.push(`[audit] Verdict: ${audit.verdict.join(", ")}`);
     lines.push(
       `[audit] Totali -> drawn: ${audit.totals.drawn}, ` +
       `loadedNotDrawn: ${audit.totals.loadedNotDrawn}, neverLoaded: ${audit.totals.neverLoaded}`,
     );
-    if (audit.fixLocation) lines.push(`[audit] Dove correggere: ${audit.fixLocation}`);
+    for (const finding of audit.findings) {
+      lines.push(`[audit] Dove correggere (${finding.verdict}): ${finding.fixLocation}`);
+    }
     if (audit.neverLoaded.length > 0) {
       lines.push("[audit] Override MAI caricati:");
       for (const override of audit.neverLoaded) {

@@ -160,29 +160,36 @@ export function auditOverrides(evidence, overrideData) {
   const neverLoadedCandidates = neverLoaded.filter(o => o.origin === 'candidate');
   const loadedNotDrawnCandidates = loadedNotDrawn.filter(o => o.origin === 'candidate');
 
-  let verdict = 'ALL_OVERRIDES_IN_USE';
-  let fixLocation = null;
+  const findings = [];
 
   if (neverLoadedCandidates.length > 0) {
-    verdict = 'OVERRIDE_NEVER_LOADED_CHECK_SHADER_CREATION_HOOK';
-    fixLocation =
-      'Cerca nel proxy-source il punto che intercetta la creazione shader ' +
-      '(es. equivalente di CreateVertexShader/CreatePixelShader lato D3D11, ' +
-      'o il mapping hash DXIL->override). Se l\'hash non compare MAI nel log ' +
-      'nemmeno come ready/placeholder, il gioco/wrapper non sta nemmeno ' +
-      'provando a creare questo shader in questa run: verifica se il bytecode ' +
-      'DXIL del gioco con questo hash viene effettivamente instradato alla ' +
-      'funzione di creazione del proxy, o se viene filtrato/escluso prima.';
-  } else if (loadedNotDrawnCandidates.length > 0) {
-    verdict = 'OVERRIDE_LOADED_BUT_NEVER_DRAWN_CHECK_PIPELINE_BINDING';
-    fixLocation =
-      'Lo shader viene creato correttamente dal proxy ma non risulta mai ' +
-      'bindato in un draw/PSO. Cerca nel proxy-source la logica che seleziona ' +
-      'quale PSO/shader attivare per ogni pass (OMSetRenderTargets, ' +
-      'VSSetShader/PSSetShader o equivalenti) e verifica se il pass che dovrebbe ' +
-      'usare questo shader viene saltato da una condizione, da uno stato non ' +
-      'gestito, o da un remapping PSO errato.';
+    findings.push({
+      verdict: 'OVERRIDE_NEVER_LOADED_CHECK_SHADER_CREATION_HOOK',
+      affected: neverLoadedCandidates.map(o => o.hash),
+      fixLocation:
+        'Lo shader non compare MAI nel log (nemmeno ready/placeholder). ' +
+        'Verifica nel proxy-source se il bytecode DXIL con questo hash viene ' +
+        'instradato alla funzione di creazione shader del proxy, o se è escluso/filtrato prima.',
+    });
   }
+
+  if (loadedNotDrawnCandidates.length > 0) {
+    findings.push({
+      verdict: 'OVERRIDE_LOADED_BUT_NEVER_DRAWN_CHECK_PIPELINE_BINDING',
+      affected: loadedNotDrawnCandidates.map(o => o.hash),
+      fixLocation:
+        'Lo shader/PSO viene creato dal proxy ma non risulta mai bindato in un ' +
+        'draw osservato in QUESTA run. Verifica: 1) se la finestra di cattura ' +
+        'includeva davvero il momento in cui il gioco dovrebbe disegnare questo ' +
+        'pass; 2) nel proxy-source, la logica che seleziona/attiva il PSO per ' +
+        'ogni draw (VSSetShader/PSSetShader o equivalenti) per capire se la draw ' +
+        'call del gioco arriva al wrapper ma viene scartata, o non arriva affatto.',
+    });
+  }
+
+  const verdict = findings.length > 0
+    ? findings.map(f => f.verdict)
+    : ['ALL_OVERRIDES_IN_USE'];
 
   return {
     schema: 'hela-lab-audit/v1',
@@ -195,7 +202,7 @@ export function auditOverrides(evidence, overrideData) {
       neverLoaded: neverLoaded.length,
     },
     verdict,
-    fixLocation,
+    findings,
     neverLoaded: neverLoaded.map(({ hash, stage, origin, pairHash, skipped: wasSkipped }) => ({
       hash, stage, origin, pairHash, skipped: wasSkipped,
     })),
